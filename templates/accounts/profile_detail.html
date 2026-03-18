@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile_user.username }}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1 style="font-size:1.3rem;font-weight:800;">{{ profile_user.username }}</h1>
+  {% if profile_user.profile.bio %}
+    <p style="color:#555;margin-top:0.5rem;">{{ profile_user.profile.bio }}</p>
+  {% endif %}
+  {% if user == profile_user %}
+    <a href="{% url 'accounts:profile_edit' %}" class="btn btn-outline btn-sm" style="margin-top:0.75rem;">Edit Profile</a>
+  {% endif %}
+</div>
+
+{% for post in posts %}
+  <div class="card">
+    <div class="post-title"><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></div>
+    <div class="post-meta">{{ post.created|date:"M d, Y" }} · <span class="badge badge-{{ post.status }}">{{ post.get_status_display }}</span></div>
+  </div>
+{% empty %}
+  <div class="card" style="text-align:center;color:#888;">No posts yet.</div>
+{% endfor %}
+{% endblock %}

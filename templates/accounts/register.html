@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:440px;margin:0 auto;">
+  <h1 style="font-size:1.2rem;font-weight:800;margin-bottom:1.25rem;">Create Account</h1>
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="form-group">
+        <label>{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<p style="font-size:0.78rem;color:#888;margin-top:0.2rem;">{{ field.help_text }}</p>{% endif %}
+        {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary" style="width:100%;">Register</button>
+  </form>
+  <p style="text-align:center;margin-top:1rem;font-size:0.875rem;color:#888;">
+    Already have an account? <a href="{% url 'accounts:login' %}">Login</a>
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h1 style="font-size:1.5rem;font-weight:800;margin-bottom:0.4rem;">{{ post.title }}</h1>
+  <div class="post-meta">
+    {{ post.author.username }} · {{ post.created|date:"M d, Y" }} ·
+    <span class="badge badge-{{ post.status }}">{{ post.get_status_display }}</span>
+  </div>
+  <div class="post-body" style="margin-top:1rem;">{{ post.body|linebreaks }}</div>
+
+  {% if user == post.author %}
+    <div style="display:flex;gap:0.5rem;margin-top:1rem;padding-top:1rem;border-top:1px solid #f0f0f0;">
+      <a href="{% url 'blog:post_update' pk=post.pk %}" class="btn btn-outline btn-sm">Edit</a>
+      <a href="{% url 'blog:post_delete' pk=post.pk %}" class="btn btn-danger btn-sm">Delete</a>
+    </div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2 style="font-size:1rem;font-weight:700;margin-bottom:1rem;">{{ comments.count }} Comment{{ comments.count|pluralize }}</h2>
+
+  {% for comment in comments %}
+    <div class="comment">
+      <div class="comment-meta">
+        {{ comment.author.username }} · {{ comment.created|date:"M d, Y" }} ·
+        <span class="badge badge-{{ comment.mood }}">{{ comment.get_mood_display }}</span>
+        {% if user == comment.author %}
+          <a href="{% url 'blog:comment_delete' pk=comment.pk %}" style="color:#ef4444;margin-left:0.5rem;font-size:0.8rem;">delete</a>
+        {% endif %}
+      </div>
+      <p style="font-size:0.9rem;">{{ comment.body }}</p>
+    </div>
+  {% empty %}
+    <p style="color:#888;font-size:0.875rem;">No comments yet.</p>
+  {% endfor %}
+
+  {% if user.is_authenticated %}
+    <form method="post" style="margin-top:1rem;padding-top:1rem;border-top:1px solid #f0f0f0;">
+      {% csrf_token %}
+      {% for field in comment_form %}
+        <div class="form-group">{{ field }}</div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary btn-sm">Post Comment</button>
+    </form>
+  {% else %}
+    <p style="margin-top:1rem;font-size:0.875rem;color:#888;">
+      <a href="{% url 'accounts:login' %}">Login</a> to comment.
+    </p>
+  {% endif %}
+</div>
+
+<a href="{% url 'blog:post_list' %}" style="font-size:0.875rem;">← Back</a>
+{% endblock %}
